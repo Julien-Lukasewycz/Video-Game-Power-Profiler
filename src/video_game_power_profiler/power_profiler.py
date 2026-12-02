@@ -30,7 +30,17 @@ class PowerProfilerConfiguration():
 
 @dataclass
 class ProfilerData():
-    pass # TODO
+    cpu_data: CpuData
+    gpu_data: GpuData
+    video_game_data: VideoGameData
+
+    def __init__(self, cpu_data: CpuData, gpu_data: GpuData, video_game_data: VideoGameData) -> None:
+        self.cpu_data = cpu_data
+        self.gpu_data = gpu_data
+        self.video_game_data = video_game_data
+
+    def to_csv(self) -> str:
+        return f"{self.cpu_data.to_csv()};{self.gpu_data.to_csv()};{self.video_game_data.to_csv()}"
 
 
 class PowerProfiler():
@@ -61,14 +71,9 @@ class PowerProfiler():
         self.__profiling_thread.start()
 
     def __profile(self, cpu: Cpu, gpu: Gpu, video_game: VideoGame) -> None:
-        cpu_data: CpuData
-        gpu_data: GpuData
-        video_game_data: VideoGameData
         while(not(self.__profiling_thread_kill_flag)):
-            cpu_data = cpu.get_data()
-            gpu_data = gpu.get_data()
-            video_game_data = video_game.get_data()
-            self.__output_file.write(f"{cpu_data.to_csv()};{gpu_data.to_csv()};{video_game_data.to_csv()}\n")
+            profiler_data: ProfilerData = ProfilerData(cpu.get_data(), gpu.get_data(), video_game.get_data())
+            self.__output_file.write(f"{profiler_data.to_csv()}\n")
             time.sleep(1 / self.__configuration.polling_rate)
 
     def stop_profiling(self) -> None:
