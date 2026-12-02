@@ -4,13 +4,11 @@ import os
 from threading import Thread
 import time
 from typing import Any
-import clr
 
 from video_game_power_profiler.sensors.cpu import Cpu, CpuData
 from video_game_power_profiler.sensors.gpu import Gpu, GpuData
 from video_game_power_profiler.sensors.video_game import VideoGame, VideoGameData
 
-clr.AddReference("LibreHardwareMonitorLib")
 from LibreHardwareMonitor.Hardware import Computer, HardwareType
 
 

@@ -1,9 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
-import clr
 from nvitop.api import Device, GpuProcess, NaType, PhysicalDevice
 
-clr.AddReference("LibreHardwareMonitorLib")
 from LibreHardwareMonitor.Hardware import SensorType
 
 
