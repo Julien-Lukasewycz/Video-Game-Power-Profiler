@@ -93,7 +93,7 @@ class VideoGame():
                 frames_per_second : int = int(ctypes.c_double.from_buffer(data, ctypes.sizeof(ctypes.c_double)).value)
                 with self.__video_game_data_lock:
                     self.__video_game_data = VideoGameData(frame_time, frames_per_second)
-            time.sleep(0.002)
+            time.sleep(0.002) # TODO optimize timing
 
     def get_data(self) -> VideoGameData:
         with self.__video_game_data_lock:
