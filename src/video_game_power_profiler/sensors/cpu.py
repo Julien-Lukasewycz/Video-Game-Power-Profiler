@@ -9,14 +9,26 @@ class CpuData():
     cpu_power_total: float
     cpu_power_cores: list[float]
     cpu_power_misc: float
+    process_utilization_total: float
+    process_utilization_cores: list[float]
+    process_utilization_misc: float
+    process_power_total: float
+    process_power_cores: list[float]
+    process_power_misc: float
 
-    def __init__(self, cpu_power_total: float, cpu_power_cores: list[float], cpu_power_misc: float) -> None:
+    def __init__(self, cpu_power_total: float, cpu_power_cores: list[float], cpu_power_misc: float, process_utilization_total: float, process_utilization_cores: list[float], process_utilization_misc: float, process_power_total: float, process_power_cores: list[float], process_power_misc: float) -> None:
         self.cpu_power_total = cpu_power_total
         self.cpu_power_cores = cpu_power_cores
         self.cpu_power_misc = cpu_power_misc
+        self.process_utilization_total = process_utilization_total
+        self.process_utilization_cores = process_utilization_cores
+        self.process_utilization_misc = process_utilization_misc
+        self.process_power_total = process_power_total
+        self.process_power_cores = process_power_cores
+        self.process_power_misc = process_power_misc
 
     def to_csv(self) -> str:
-        return f"{self.cpu_power_total};{";".join(list(map(str, self.cpu_power_cores)))};{self.cpu_power_misc}"
+        return f"{self.cpu_power_total};{";".join(list(map(str, self.cpu_power_cores)))};{self.cpu_power_misc};{self.process_utilization_total};{";".join(list(map(str, self.process_utilization_cores)))};{self.process_utilization_misc};{self.process_power_total};{";".join(list(map(str, self.process_power_cores)))};{self.process_power_misc}"
 
 
 class Cpu():
