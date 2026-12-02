@@ -21,6 +21,7 @@ class GpuData():
     def to_csv(self) -> str:
         return f"{self.gpu_power_total};{self.gpu_utilization_total};{self.gpu_process_utilization_total};{self.gpu_process_power_total}"
 
+
 class Gpu():
     _gpu_hardware: Any # TODO type
     _power_sensor_total: Any # TODO type
