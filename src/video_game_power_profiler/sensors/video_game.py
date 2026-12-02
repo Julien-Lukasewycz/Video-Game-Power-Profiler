@@ -30,24 +30,7 @@ class _PM_QUERY_ELEMENT(ctypes.Structure):
 
 class VideoGame():
     _presentmon_dll: ctypes.WinDLL
-    _presentmon_query_elements: ctypes.Array[_PM_QUERY_ELEMENT] = (_PM_QUERY_ELEMENT * 2)(
-        _PM_QUERY_ELEMENT(
-            metric=87,
-            stat=12,
-            deviceId=0,
-            arrayIndex=0,
-            dataOffset=0,
-            dataSize=ctypes.sizeof(ctypes.c_double),
-        ),
-        _PM_QUERY_ELEMENT(
-            metric=62,
-            stat=12,
-            deviceId=0,
-            arrayIndex=0,
-            dataOffset=ctypes.sizeof(ctypes.c_double),
-            dataSize=ctypes.sizeof(ctypes.c_double),
-        ),
-    )
+    _presentmon_query_elements: ctypes.Array[_PM_QUERY_ELEMENT]
     _presentmon_query: ctypes.c_void_p
     _presentmon_session: ctypes.c_void_p
     _presentmon_update_thread: Thread
@@ -57,6 +40,24 @@ class VideoGame():
 
     def __init__(self, process_id: int) -> None:
         self._process_id = ctypes.c_uint32(process_id)
+        self._presentmon_query_elements = (_PM_QUERY_ELEMENT * 2)(
+            _PM_QUERY_ELEMENT(
+                metric=87,
+                stat=12,
+                deviceId=0,
+                arrayIndex=0,
+                dataOffset=0,
+                dataSize=ctypes.sizeof(ctypes.c_double),
+            ),
+            _PM_QUERY_ELEMENT(
+                metric=62,
+                stat=12,
+                deviceId=0,
+                arrayIndex=0,
+                dataOffset=ctypes.sizeof(ctypes.c_double),
+                dataSize=ctypes.sizeof(ctypes.c_double),
+            ),
+        )
         self._presentmon_dll = ctypes.WinDLL("C:/Program Files/Intel/PresentMonSharedService/PresentMonAPI2.dll")
         self._presentmon_dll.pmOpenSession.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
         self._presentmon_dll.pmOpenSession.restype = ctypes.c_int
