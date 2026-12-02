@@ -61,9 +61,9 @@ class PowerProfiler():
         self.__computer.Open()
         os.makedirs(f"{self.__configuration.working_directory_path}Data/", exist_ok=True)
         self.__output_file = open(f"{self.__configuration.working_directory_path}Data/{file_name}.csv", "w")
-        cpu_hardware = next((hardware for hardware in self.__computer.Hardware if hardware.HardwareType == HardwareType.Cpu))
+        cpu_hardware: Any = next((hardware for hardware in self.__computer.Hardware if hardware.HardwareType == HardwareType.Cpu)) # TODO type
         cpu = Cpu(process_id, cpu_hardware)
-        gpu_hardware = next((hardware for hardware in self.__computer.Hardware if hardware.HardwareType == HardwareType.GpuNvidia))
+        gpu_hardware: Any = next((hardware for hardware in self.__computer.Hardware if hardware.HardwareType == HardwareType.GpuNvidia)) # TODO type
         gpu = Gpu(process_id, gpu_hardware)
         video_game = VideoGame(process_id, self.__configuration.presentmon_service_path, self.__configuration.presentmon_service_dll_path)
         self.__profiling_thread_kill_flag = False
