@@ -74,7 +74,7 @@ class PowerProfiler():
         while(not(self.__profiling_thread_kill_flag)):
             profiler_data: ProfilerData = ProfilerData(cpu.get_data(), gpu.get_data(), video_game.get_data())
             self.__output_file.write(f"{profiler_data.to_csv()}\n")
-            time.sleep(1 / self.__configuration.polling_rate)
+            time.sleep(1 / self.__configuration.polling_rate) # TODO optimize timing
 
     def stop_profiling(self) -> None:
         self.__profiling_thread_kill_flag = True
