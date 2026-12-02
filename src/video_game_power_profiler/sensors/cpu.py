@@ -1,8 +1,6 @@
 from dataclasses import dataclass
 from typing import Any
-import clr
 
-clr.AddReference("LibreHardwareMonitorLib")
 from LibreHardwareMonitor.Hardware import SensorType
 
 
