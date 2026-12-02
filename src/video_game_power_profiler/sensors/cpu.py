@@ -32,20 +32,20 @@ class CpuData():
 
 
 class Cpu():
-    __cpu_hardware: Any # TODO type
-    __power_sensor_total: Any # TODO type
-    __power_sensors_cores: list[Any] # TODO type
+    _cpu_hardware: Any # TODO type
+    _power_sensor_total: Any # TODO type
+    _power_sensors_cores: list[Any] # TODO type
 
     def __init__(self, process_id: int, cpu_hardware: Any) -> None: # TODO type
-        self.__cpu_hardware = cpu_hardware
-        self.__cpu_hardware.Update()
-        self.__power_sensor_total = next((sensor for sensor in self.__cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Package")))
-        self.__power_sensors_cores = [sensor for sensor in self.__cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Core")]
+        self._cpu_hardware = cpu_hardware
+        self._cpu_hardware.Update()
+        self._power_sensor_total = next((sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Package")))
+        self._power_sensors_cores = [sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Core")]
 
     def get_data(self) -> CpuData:
-        self.__cpu_hardware.Update()
-        cpu_power_total: float = self.__power_sensor_total.Value
-        cpu_power_cores: list[float] = [sensor.Value for sensor in self.__power_sensors_cores]
+        self._cpu_hardware.Update()
+        cpu_power_total: float = self._power_sensor_total.Value
+        cpu_power_cores: list[float] = [sensor.Value for sensor in self._power_sensors_cores]
         cpu_power_misc: float = cpu_power_total - sum(cpu_power_cores)
         cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc)
         return cpu_data
