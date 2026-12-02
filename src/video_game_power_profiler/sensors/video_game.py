@@ -17,7 +17,7 @@ class VideoGameData():
         return f"{self.frame_time};{self.frames_per_second}"
 
 
-class PM_QUERY_ELEMENT(ctypes.Structure):
+class _PM_QUERY_ELEMENT(ctypes.Structure):
     _fields_ = [
         ("metric", ctypes.c_int),
         ("stat", ctypes.c_int),
@@ -30,8 +30,8 @@ class PM_QUERY_ELEMENT(ctypes.Structure):
 
 class VideoGame():
     _presentmon_dll: ctypes.WinDLL
-    _presentmon_query_elements: ctypes.Array[PM_QUERY_ELEMENT] = (PM_QUERY_ELEMENT * 2)(
-        PM_QUERY_ELEMENT(
+    _presentmon_query_elements: ctypes.Array[_PM_QUERY_ELEMENT] = (_PM_QUERY_ELEMENT * 2)(
+        _PM_QUERY_ELEMENT(
             metric=87,
             stat=12,
             deviceId=0,
@@ -39,7 +39,7 @@ class VideoGame():
             dataOffset=0,
             dataSize=ctypes.sizeof(ctypes.c_double),
         ),
-        PM_QUERY_ELEMENT(
+        _PM_QUERY_ELEMENT(
             metric=62,
             stat=12,
             deviceId=0,
@@ -68,7 +68,7 @@ class VideoGame():
         self._presentmon_dll.pmStopTrackingProcess.restype = ctypes.c_int
         self._presentmon_dll.pmSetEtwFlushPeriod.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
         self._presentmon_dll.pmSetEtwFlushPeriod.restype = ctypes.c_int
-        self._presentmon_dll.pmRegisterDynamicQuery.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(PM_QUERY_ELEMENT), ctypes.c_uint64, ctypes.c_double, ctypes.c_double]
+        self._presentmon_dll.pmRegisterDynamicQuery.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(_PM_QUERY_ELEMENT), ctypes.c_uint64, ctypes.c_double, ctypes.c_double]
         self._presentmon_dll.pmRegisterDynamicQuery.restype = ctypes.c_int
         self._presentmon_dll.pmPollDynamicQuery.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(ctypes.c_uint8), ctypes.POINTER(ctypes.c_uint32)]
         self._presentmon_dll.pmPollDynamicQuery.restype = ctypes.c_int
