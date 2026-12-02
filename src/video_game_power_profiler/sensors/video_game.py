@@ -1,6 +1,5 @@
 import ctypes
 from dataclasses import dataclass
-from subprocess import Popen
 from threading import Lock, Thread
 import time
 
@@ -50,17 +49,15 @@ class VideoGame():
         ),
     )
     __presentmon_query: ctypes.c_void_p
-    __presentmon_service: Popen[bytes]
     __presentmon_session: ctypes.c_void_p
     __presentmon_update_thread: Thread
     __process_id: ctypes.c_uint32
     __video_game_data: VideoGameData
     __video_game_data_lock: Lock
 
-    def __init__(self, process_id: int, presentmon_service_path: str, presentmon_service_dll_path: str) -> None:
-        self.__presentmon_service = Popen([presentmon_service_path]) # TODO terminate service
+    def __init__(self, process_id: int) -> None:
         self.__process_id = ctypes.c_uint32(process_id)
-        self.__presentmon_dll = ctypes.WinDLL(presentmon_service_dll_path)
+        self.__presentmon_dll = ctypes.WinDLL("C:/Program Files/Intel/PresentMonSharedService/PresentMonAPI2.dll")
         self.__presentmon_dll.pmOpenSession.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
         self.__presentmon_dll.pmOpenSession.restype = ctypes.c_int
         self.__presentmon_dll.pmCloseSession.argtypes = [ctypes.c_void_p]
