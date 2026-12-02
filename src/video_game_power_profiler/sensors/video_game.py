@@ -86,7 +86,7 @@ class VideoGame():
     def __update_presentmon_data(self) -> None:
         while(True):
             number_swaped_chains = ctypes.c_uint32(8)
-            data: ctypes.Array[ctypes.c_uint8] = (ctypes.c_uint8 * 256)()
+            data: ctypes.Array[ctypes.c_uint8] = (ctypes.c_uint8 * 256)() # TODO optimize size
             error: int = self.__presentmon_dll.pmPollDynamicQuery(self.__presentmon_query, self.__process_id, ctypes.cast(data, ctypes.POINTER(ctypes.c_uint8)), ctypes.byref(number_swaped_chains))
             if error == 0 and number_swaped_chains.value != 0:
                 frame_time: float = ctypes.c_double.from_buffer(data, 0).value
