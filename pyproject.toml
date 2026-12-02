@@ -18,11 +18,12 @@ license = "BSD-3-Clause"
 license-files = ["LICENSE.txt"]
 keywords = [
     "environmental-sustainability",
-    "green computing",
+    "green-computing",
     "green-gaming",
     "power-consumption",
     "power-measurement",
     "power-model",
+    "power-visualization",
     "video-games"
 ]
 classifiers = [
