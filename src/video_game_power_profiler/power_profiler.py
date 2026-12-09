@@ -41,10 +41,13 @@ class _ProfilerData():
 class PowerProfiler():
     _computer: Any # TODO type
     _configuration: PowerProfilerConfiguration
+    _cpu: Cpu
+    _gpu: Gpu
     _output_file: TextIOWrapper
     _presentmon_service: Popen[bytes]
     _profiling_thread: Thread
     _profiling_thread_kill_flag: bool
+    _video_game: VideoGame
 
     def __init__(self, configuration: PowerProfilerConfiguration) -> None:
         self._computer = Computer()
@@ -60,24 +63,26 @@ class PowerProfiler():
         os.makedirs(f"{self._configuration.working_directory_path}Data/", exist_ok=True)
         self._output_file = open(f"{self._configuration.working_directory_path}Data/{output_file_name}.csv", "w")
         cpu_hardware: Any = next((hardware for hardware in self._computer.Hardware if hardware.HardwareType == HardwareType.Cpu)) # TODO type
-        cpu = Cpu(process_id, cpu_hardware)
+        self._cpu = Cpu(process_id, cpu_hardware)
         gpu_hardware: Any = next((hardware for hardware in self._computer.Hardware if hardware.HardwareType == HardwareType.GpuNvidia)) # TODO type
-        gpu = Gpu(process_id, gpu_hardware)
-        video_game = VideoGame(process_id)
+        self._gpu = Gpu(process_id, gpu_hardware)
+        self._video_game = VideoGame()
+        self._video_game.open(process_id)
         self._presentmon_service = Popen(["C:/Program Files/Intel/PresentMonSharedService/PresentMonService.exe"])
         self._profiling_thread_kill_flag = False
-        self._profiling_thread = Thread(target=self._profile, args=(cpu, gpu, video_game))
+        self._profiling_thread = Thread(target=self._profile)
         self._profiling_thread.start()
 
-    def _profile(self, cpu: Cpu, gpu: Gpu, video_game: VideoGame) -> None:
+    def _profile(self) -> None:
         while(not(self._profiling_thread_kill_flag)):
-            profiler_data: _ProfilerData = _ProfilerData(cpu.get_data(), gpu.get_data(), video_game.get_data())
+            profiler_data: _ProfilerData = _ProfilerData(self._cpu.get_data(), self._gpu.get_data(), self._video_game.get_data())
             self._output_file.write(f"{profiler_data.to_csv()}\n")
             time.sleep(1 / self._configuration.polling_rate) # TODO optimize timing
 
     def stop_profiling(self) -> None:
         self._profiling_thread_kill_flag = True
         self._profiling_thread.join()
+        self._video_game.close()
         self._presentmon_service.terminate()
         self._presentmon_service.wait()
         self._output_file.close()
