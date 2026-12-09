@@ -12,6 +12,9 @@ The Power Profiler currently tracks the following datapoints:
 | CPU Power Total (Cores + Misc) | Watts | <!-- TODO --> |
 | CPU Power Cores | Watts | <!-- TODO --> |
 | CPU Power Misc | Watts | <!-- TODO --> |
+| CPU Utilization Total (Cores + Misc) | Percentage [0, 1] | <!-- TODO --> |
+| CPU Utilization Cores | Percentage [0, 1] | <!-- TODO --> |
+| CPU Utilization Misc | Percentage [0, 1] | <!-- TODO --> |
 | Process Utilization Total (Cores + Misc) | Percentage [0, 1] | <!-- TODO --> |
 | Process Utilization Cores | Percentage [0, 1] | <!-- TODO --> |
 | Process Utilization Misc | Percentage [0, 1] | <!-- TODO --> |
