@@ -7,7 +7,9 @@ import time
 from typing import Any
 
 from video_game_power_profiler.sensors.cpu import Cpu, CpuData
+from video_game_power_profiler.sensors.disk import Disk, DiskData
 from video_game_power_profiler.sensors.gpu import Gpu, GpuData
+from video_game_power_profiler.sensors.ram import Ram, RamData
 from video_game_power_profiler.sensors.video_game import VideoGame, VideoGameData
 
 from LibreHardwareMonitor.Hardware import Computer, HardwareType
@@ -26,27 +28,33 @@ class PowerProfilerConfiguration():
 @dataclass
 class _ProfilerData():
     cpu_data: CpuData
+    disk_data: DiskData
     gpu_data: GpuData
+    ram_data: RamData
     video_game_data: VideoGameData
 
-    def __init__(self, cpu_data: CpuData, gpu_data: GpuData, video_game_data: VideoGameData) -> None:
+    def __init__(self, cpu_data: CpuData, disk_data: DiskData, gpu_data: GpuData, ram_data: RamData, video_game_data: VideoGameData) -> None:
         self.cpu_data = cpu_data
+        self.disk_data = disk_data
         self.gpu_data = gpu_data
+        self.ram_data = ram_data
         self.video_game_data = video_game_data
 
     def to_csv(self) -> str:
-        return f"{self.cpu_data.to_csv()};{self.gpu_data.to_csv()};{self.video_game_data.to_csv()}"
+        return f"{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()}"
 
 
 class PowerProfiler():
     _computer: Any # TODO type
     _configuration: PowerProfilerConfiguration
     _cpu: Cpu
+    _disk: Disk
     _gpu: Gpu
     _output_file: TextIOWrapper
     _presentmon_service: Popen[bytes]
     _profiling_thread: Thread
     _profiling_thread_kill_flag: bool
+    _ram: Ram
     _video_game: VideoGame
 
     def __init__(self, configuration: PowerProfilerConfiguration) -> None:
@@ -64,8 +72,12 @@ class PowerProfiler():
         self._output_file = open(f"{self._configuration.working_directory_path}Data/{output_file_name}.csv", "w")
         cpu_hardware: Any = next((hardware for hardware in self._computer.Hardware if hardware.HardwareType == HardwareType.Cpu)) # TODO type
         self._cpu = Cpu(process_id, cpu_hardware)
+        self._disk = Disk()
+        self._disk.open(process_id)
         gpu_hardware: Any = next((hardware for hardware in self._computer.Hardware if hardware.HardwareType == HardwareType.GpuNvidia)) # TODO type
         self._gpu = Gpu(process_id, gpu_hardware)
+        self._ram = Ram()
+        self._ram.open(process_id)
         self._video_game = VideoGame()
         self._video_game.open(process_id)
         self._presentmon_service = Popen(["C:/Program Files/Intel/PresentMonSharedService/PresentMonService.exe"])
@@ -75,13 +87,15 @@ class PowerProfiler():
 
     def _profile(self) -> None:
         while(not(self._profiling_thread_kill_flag)):
-            profiler_data: _ProfilerData = _ProfilerData(self._cpu.get_data(), self._gpu.get_data(), self._video_game.get_data())
+            profiler_data: _ProfilerData = _ProfilerData(self._cpu.get_data(), self._disk.get_data(), self._gpu.get_data(), self._ram.get_data(), self._video_game.get_data())
             self._output_file.write(f"{profiler_data.to_csv()}\n")
             time.sleep(1 / self._configuration.polling_rate) # TODO optimize timing
 
     def stop_profiling(self) -> None:
         self._profiling_thread_kill_flag = True
         self._profiling_thread.join()
+        self._disk.close()
+        self._ram.close()
         self._video_game.close()
         self._presentmon_service.terminate()
         self._presentmon_service.wait()
