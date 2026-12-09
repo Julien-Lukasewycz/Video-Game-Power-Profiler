@@ -76,9 +76,9 @@ class VideoGame():
         self._presentmon_query = ctypes.c_void_p(None)
         self._presentmon_session = ctypes.c_void_p(None)
         self._presentmon_dll.pmOpenSession(ctypes.byref(self._presentmon_session))
-        self._presentmon_dll.pmSetEtwFlushPeriod(self._presentmon_session, ctypes.c_uint32(10))
+        self._presentmon_dll.pmSetEtwFlushPeriod(self._presentmon_session, ctypes.c_uint32(10)) # TODO check numbers
         self._presentmon_dll.pmStartTrackingProcess(self._presentmon_session, self._process_id)
-        self._presentmon_dll.pmRegisterDynamicQuery(self._presentmon_session, ctypes.byref(self._presentmon_query), self._presentmon_query_elements, ctypes.c_uint64(2), ctypes.c_double(100), ctypes.c_double(0))
+        self._presentmon_dll.pmRegisterDynamicQuery(self._presentmon_session, ctypes.byref(self._presentmon_query), self._presentmon_query_elements, ctypes.c_uint64(2), ctypes.c_double(100), ctypes.c_double(0)) # TODO check numbers
         self._video_game_data = VideoGameData(0, 0)
         self._video_game_data_lock = Lock()
         self._presentmon_update_thread = Thread(target=self._update_presentmon_data, daemon=True)
@@ -86,7 +86,7 @@ class VideoGame():
 
     def _update_presentmon_data(self) -> None:
         while(True):
-            number_swaped_chains = ctypes.c_uint32(8)
+            number_swaped_chains = ctypes.c_uint32(0)
             data: ctypes.Array[ctypes.c_uint8] = (ctypes.c_uint8 * 256)() # TODO optimize size
             error: int = self._presentmon_dll.pmPollDynamicQuery(self._presentmon_query, self._process_id, ctypes.cast(data, ctypes.POINTER(ctypes.c_uint8)), ctypes.byref(number_swaped_chains))
             if error == 0 and number_swaped_chains.value != 0:
