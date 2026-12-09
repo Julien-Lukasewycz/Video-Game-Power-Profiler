@@ -71,11 +71,13 @@ class PowerProfiler():
         os.makedirs(f"{self._configuration.working_directory_path}Data/", exist_ok=True)
         self._output_file = open(f"{self._configuration.working_directory_path}Data/{output_file_name}.csv", "w")
         cpu_hardware: Any = next((hardware for hardware in self._computer.Hardware if hardware.HardwareType == HardwareType.Cpu)) # TODO type
-        self._cpu = Cpu(process_id, cpu_hardware)
+        self._cpu = Cpu(cpu_hardware)
+        self._cpu.open(process_id)
         self._disk = Disk()
         self._disk.open(process_id)
         gpu_hardware: Any = next((hardware for hardware in self._computer.Hardware if hardware.HardwareType == HardwareType.GpuNvidia)) # TODO type
-        self._gpu = Gpu(process_id, gpu_hardware)
+        self._gpu = Gpu(gpu_hardware)
+        self._gpu.open(process_id)
         self._ram = Ram()
         self._ram.open(process_id)
         self._video_game = VideoGame()
@@ -94,7 +96,9 @@ class PowerProfiler():
     def stop_profiling(self) -> None:
         self._profiling_thread_kill_flag = True
         self._profiling_thread.join()
+        self._cpu.close()
         self._disk.close()
+        self._gpu.close()
         self._ram.close()
         self._video_game.close()
         self._presentmon_service.terminate()

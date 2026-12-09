@@ -28,11 +28,13 @@ class Gpu():
     _gpu_device: PhysicalDevice
     _gpu_process: GpuProcess
 
-    def __init__(self, process_id: int, gpu_hardware: Any) -> None: # TODO type
+    def __init__(self, gpu_hardware: Any) -> None: # TODO type
         self._gpu_hardware = gpu_hardware
         self._gpu_hardware.Update()
         self._power_sensor_total = next((sensor for sensor in self._gpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("GPU Package")))
         self._gpu_device = Device.all()[0]
+
+    def open(self, process_id: int) -> None:
         self._gpu_process = self._gpu_device.processes().get(process_id) # type: ignore # TODO
 
     def get_data(self) -> GpuData:
@@ -48,3 +50,6 @@ class Gpu():
         gpu_process_power_total: float = gpu_power_total if gpu_utilization_total <= gpu_process_utilization_total else gpu_power_total * ((gpu_process_utilization_total * 0.01) / (gpu_utilization_total * 0.01))
         gpu_data: GpuData = GpuData(gpu_power_total, gpu_utilization_total, gpu_process_utilization_total, gpu_process_power_total)
         return gpu_data
+
+    def close(self) -> None:
+        pass # TODO
