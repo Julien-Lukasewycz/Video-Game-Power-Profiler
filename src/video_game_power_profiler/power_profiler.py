@@ -32,16 +32,33 @@ class _ProfilerData():
     gpu_data: GpuData
     ram_data: RamData
     video_game_data: VideoGameData
+    misc_data: MiscData
 
-    def __init__(self, cpu_data: CpuData, disk_data: DiskData, gpu_data: GpuData, ram_data: RamData, video_game_data: VideoGameData) -> None:
+    def __init__(self, cpu_data: CpuData, disk_data: DiskData, gpu_data: GpuData, ram_data: RamData, video_game_data: VideoGameData, misc_data: MiscData) -> None:
         self.cpu_data = cpu_data
         self.disk_data = disk_data
         self.gpu_data = gpu_data
         self.ram_data = ram_data
         self.video_game_data = video_game_data
+        self.misc_data = misc_data
 
     def to_csv(self) -> str:
-        return f"{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()}"
+        return f"{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()};{self.misc_data}"
+
+
+@dataclass
+class MiscData():
+    frames_per_watt_total: float
+    frames_per_watt_cpu: float
+    frames_per_watt_gpu: float
+
+    def __init__(self, frames_per_watt_total: float, frames_per_watt_cpu: float, frames_per_watt_gpu: float) -> None:
+        self.frames_per_watt_total = frames_per_watt_total
+        self.frames_per_watt_cpu = frames_per_watt_cpu
+        self.frames_per_watt_gpu = frames_per_watt_gpu
+
+    def to_csv(self) -> str:
+        return f"{self.frames_per_watt_total};{self.frames_per_watt_cpu};{self.frames_per_watt_gpu}"
 
 
 class PowerProfiler():
@@ -89,7 +106,16 @@ class PowerProfiler():
 
     def _profile(self) -> None:
         while(not(self._profiling_thread_kill_flag)):
-            profiler_data: _ProfilerData = _ProfilerData(self._cpu.get_data(), self._disk.get_data(), self._gpu.get_data(), self._ram.get_data(), self._video_game.get_data())
+            cpu_data: CpuData = self._cpu.get_data()
+            disk_data: DiskData = self._disk.get_data()
+            gpu_data: GpuData = self._gpu.get_data()
+            ram_data: RamData = self._ram.get_data()
+            video_game_data: VideoGameData = self._video_game.get_data()
+            frames_per_watt_total: float = video_game_data.frames_per_second / (cpu_data.process_power_total + gpu_data.process_power_total) # TODO add other components
+            frames_per_watt_cpu: float = video_game_data.frames_per_second / cpu_data.process_power_total
+            frames_per_watt_gpu: float = video_game_data.frames_per_second / gpu_data.process_power_total
+            misc_data: MiscData = MiscData(frames_per_watt_total, frames_per_watt_cpu, frames_per_watt_gpu)
+            profiler_data: _ProfilerData = _ProfilerData(cpu_data, disk_data, gpu_data, ram_data, video_game_data, misc_data)
             self._output_file.write(f"{profiler_data.to_csv()}\n")
             time.sleep(1 / self._configuration.polling_rate) # TODO optimize timing
 

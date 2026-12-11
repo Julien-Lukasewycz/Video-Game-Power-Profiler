@@ -33,3 +33,7 @@ The Power Profiler currently tracks the following datapoints:
 | **Video Game**: |  |  |
 | Frame Time | Seconds | <!-- TODO --> |
 | Frames per Second | - | <!-- TODO --> |
+| **Misc**: |  |  |
+| Frames per Watt Total (CPU + GPU) | Frames per Watt | <!-- TODO --> |
+| Frames per Watt CPU | Frames per Watt | <!-- TODO --> |
+| Frames per Watt GPU | Frames per Watt | <!-- TODO --> |
