@@ -9,20 +9,20 @@ from LibreHardwareMonitor.Hardware import SensorType
 class GpuData():
     gpu_power_total: float
     gpu_utilization_total: float
-    process_utilization_total: float
-    process_power_total: float
+    gpu_process_utilization_total: float
+    gpu_process_power_total: float
 
-    def __init__(self, gpu_power_total: float, gpu_utilization_total: float, process_utilization_total: float, process_power_total: float) -> None:
+    def __init__(self, gpu_power_total: float, gpu_utilization_total: float, gpu_process_utilization_total: float, gpu_process_power_total: float) -> None:
         self.gpu_power_total = gpu_power_total
         self.gpu_utilization_total = gpu_utilization_total
-        self.process_utilization_total = process_utilization_total
-        self.process_power_total = process_power_total
+        self.gpu_process_utilization_total = gpu_process_utilization_total
+        self.gpu_process_power_total = gpu_process_power_total
 
     def to_csv_header(self) -> str:
-        return "GPU Power Total;GPU Utilization Total;Process Utilization Total;Process Power Total"
+        return "GPU Power Total;GPU Utilization Total;GPU Process Utilization Total;GPU Process Power Total"
 
     def to_csv(self) -> str:
-        return f"{self.gpu_power_total};{self.gpu_utilization_total};{self.process_utilization_total};{self.process_power_total}"
+        return f"{self.gpu_power_total};{self.gpu_utilization_total};{self.gpu_process_utilization_total};{self.gpu_process_power_total}"
 
 
 class Gpu():
@@ -45,9 +45,9 @@ class Gpu():
         gpu_power_total: float = self._power_sensor_total.Value
         gpu_utilization_total: float = self._gpu_device.gpu_utilization() * 0.01 if type(self._gpu_device.gpu_utilization()) != NaType else 0
         self._process.update_gpu_status()
-        process_utilization_total: float = self._process.gpu_sm_utilization() * 0.01 if type(self._process.gpu_sm_utilization()) != NaType else 0
-        process_power_total: float = gpu_power_total if gpu_utilization_total <= process_utilization_total else gpu_power_total * (process_utilization_total / gpu_utilization_total) # TODO divide by zero check
-        gpu_data: GpuData = GpuData(gpu_power_total, gpu_utilization_total, process_utilization_total, process_power_total)
+        gpu_process_utilization_total: float = self._process.gpu_sm_utilization() * 0.01 if type(self._process.gpu_sm_utilization()) != NaType else 0
+        gpu_process_power_total: float = gpu_power_total if gpu_utilization_total <= gpu_process_utilization_total else gpu_power_total * (gpu_process_utilization_total / gpu_utilization_total) # TODO divide by zero check
+        gpu_data: GpuData = GpuData(gpu_power_total, gpu_utilization_total, gpu_process_utilization_total, gpu_process_power_total)
         return gpu_data
 
     def close(self) -> None:

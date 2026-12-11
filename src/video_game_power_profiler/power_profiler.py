@@ -118,9 +118,9 @@ class PowerProfiler():
             gpu_data: GpuData = self._gpu.get_data()
             ram_data: RamData = self._ram.get_data()
             video_game_data: VideoGameData = self._video_game.get_data()
-            frames_per_watt_total: float = video_game_data.frames_per_second / (cpu_data.process_power_total + gpu_data.process_power_total) if (cpu_data.process_power_total + gpu_data.process_power_total) != 0 else 0 # TODO add other components
-            frames_per_watt_cpu: float = video_game_data.frames_per_second / cpu_data.process_power_total if cpu_data.process_power_total != 0 else 0
-            frames_per_watt_gpu: float = video_game_data.frames_per_second / gpu_data.process_power_total if gpu_data.process_power_total != 0 else 0
+            frames_per_watt_total: float = video_game_data.frames_per_second / (cpu_data.cpu_process_power_total + gpu_data.gpu_process_power_total) if (cpu_data.cpu_process_power_total + gpu_data.gpu_process_power_total) != 0 else 0 # TODO add other components
+            frames_per_watt_cpu: float = video_game_data.frames_per_second / cpu_data.cpu_process_power_total if cpu_data.cpu_process_power_total != 0 else 0
+            frames_per_watt_gpu: float = video_game_data.frames_per_second / gpu_data.gpu_process_power_total if gpu_data.gpu_process_power_total != 0 else 0
             misc_data: MiscData = MiscData(frames_per_watt_total, frames_per_watt_cpu, frames_per_watt_gpu)
             profiler_data: _ProfilerData = _ProfilerData(cpu_data, disk_data, gpu_data, ram_data, video_game_data, misc_data)
             if(not(csv_header_written)):
