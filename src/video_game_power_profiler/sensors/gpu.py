@@ -22,7 +22,7 @@ class GpuData():
         return "GPU Power Total;GPU Utilization Total;GPU Process Utilization Total;GPU Process Power Total"
 
     def to_csv(self) -> str:
-        return f"{self.gpu_power_total};{self.gpu_utilization_total};{self.gpu_process_utilization_total};{self.gpu_process_power_total}"
+        return f"{self.gpu_power_total:.3f};{self.gpu_utilization_total:.4f};{self.gpu_process_utilization_total:.4f};{self.gpu_process_power_total:.3f}"
 
 
 class Gpu():

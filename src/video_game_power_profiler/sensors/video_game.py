@@ -17,7 +17,7 @@ class VideoGameData():
         return "Frame Time;Frames per Second"
 
     def to_csv(self) -> str:
-        return f"{self.frame_time};{self.frames_per_second}"
+        return f"{self.frame_time:.5f};{self.frames_per_second:.2f}"
 
 
 class _PM_QUERY_ELEMENT(ctypes.Structure):

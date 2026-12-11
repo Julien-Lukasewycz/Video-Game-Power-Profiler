@@ -68,7 +68,7 @@ class MiscData():
         return "Frames per Watt Total;Frames per Watt CPU;Frames per Watt GPU"
 
     def to_csv(self) -> str:
-        return f"{self.frames_per_watt_total};{self.frames_per_watt_cpu};{self.frames_per_watt_gpu}"
+        return f"{self.frames_per_watt_total:.2f};{self.frames_per_watt_cpu:.2f};{self.frames_per_watt_gpu:.2f}"
 
 
 class PowerProfiler():
