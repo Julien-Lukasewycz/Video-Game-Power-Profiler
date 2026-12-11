@@ -8,6 +8,8 @@ The Power Profiler currently tracks the following datapoints:
 
 | Datapoint | Unit | Description |
 | --- | --- | --- |
+| **General:** |  |  |
+| Timestamp | Date & Time | <!-- TODO --> |
 | **CPU:** |  |  |
 | CPU Power Total (Cores + Misc) | Watts | <!-- TODO --> |
 | CPU Power Cores | Watts | <!-- TODO --> |

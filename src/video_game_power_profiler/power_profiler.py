@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 from io import TextIOWrapper
 import os
 from subprocess import Popen
@@ -28,6 +29,7 @@ class PowerProfilerConfiguration():
 
 @dataclass
 class _ProfilerData():
+    timestamp: datetime
     cpu_data: CpuData
     disk_data: DiskData
     gpu_data: GpuData
@@ -36,6 +38,7 @@ class _ProfilerData():
     misc_data: MiscData
 
     def __init__(self, cpu_data: CpuData, disk_data: DiskData, gpu_data: GpuData, ram_data: RamData, video_game_data: VideoGameData, misc_data: MiscData) -> None:
+        self.timestamp = datetime.now()
         self.cpu_data = cpu_data
         self.disk_data = disk_data
         self.gpu_data = gpu_data
@@ -44,10 +47,10 @@ class _ProfilerData():
         self.misc_data = misc_data
 
     def to_csv_header(self) -> str:
-        return f"{self.cpu_data.to_csv_header()};{self.disk_data.to_csv_header()};{self.gpu_data.to_csv_header()};{self.ram_data.to_csv_header()};{self.video_game_data.to_csv_header()};{self.misc_data.to_csv_header()}"
+        return f"Timestamp;{self.cpu_data.to_csv_header()};{self.disk_data.to_csv_header()};{self.gpu_data.to_csv_header()};{self.ram_data.to_csv_header()};{self.video_game_data.to_csv_header()};{self.misc_data.to_csv_header()}"
 
     def to_csv(self) -> str:
-        return f"{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()};{self.misc_data.to_csv()}"
+        return f"{self.timestamp.strftime("%Y-%m-%d %H:%M:%S:%f")};{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()};{self.misc_data.to_csv()}"
 
 
 @dataclass
