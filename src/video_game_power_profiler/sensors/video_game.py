@@ -1,7 +1,7 @@
 import ctypes
 from dataclasses import dataclass
 from threading import Lock, Thread
-import time
+from time import perf_counter, sleep
 
 
 @dataclass
@@ -97,6 +97,7 @@ class VideoGame():
         self._presentmon_update_thread.start()
 
     def _update_presentmon_data(self) -> None:
+        next_poll_time: float = perf_counter()
         while(not(self._presentmon_update_thread_kill_flag)):
             number_swaped_chains = ctypes.c_uint32(0)
             data: ctypes.Array[ctypes.c_uint8] = (ctypes.c_uint8 * (ctypes.sizeof(ctypes.c_double) * 2))()
@@ -106,7 +107,12 @@ class VideoGame():
                 frames_per_second: int = round(ctypes.c_double.from_buffer(data, ctypes.sizeof(ctypes.c_double)).value)
                 with self._video_game_data_lock:
                     self._video_game_data = VideoGameData(frame_time, frames_per_second)
-            time.sleep(0.002) # TODO optimize timing
+            next_poll_time += 0.002
+            sleep_time: float = next_poll_time - perf_counter()
+            if(sleep_time > 0):
+                sleep(sleep_time)
+            else:
+                next_poll_time = perf_counter()
 
     def get_data(self) -> VideoGameData:
         with self._video_game_data_lock:

@@ -4,7 +4,7 @@ from io import TextIOWrapper
 import os
 from subprocess import Popen
 from threading import Thread
-import time
+from time import perf_counter, sleep
 from typing import Any
 
 from video_game_power_profiler.sensors.cpu import Cpu, CpuData
@@ -116,6 +116,7 @@ class PowerProfiler():
 
     def _profile(self) -> None:
         csv_header_written: bool = False
+        next_poll_time: float = perf_counter()
         while(not(self._profiling_thread_kill_flag)):
             cpu_data: CpuData = self._cpu.get_data()
             disk_data: DiskData = self._disk.get_data()
@@ -131,7 +132,12 @@ class PowerProfiler():
                 self._output_file.write(f"{profiler_data.to_csv_header()}\n")
                 csv_header_written = True
             self._output_file.write(f"{profiler_data.to_csv()}\n")
-            time.sleep(1 / self._configuration.polling_rate) # TODO optimize timing # TODO divide by zero check
+            next_poll_time += 1 / self._configuration.polling_rate # TODO divide by zero check
+            sleep_time: float = next_poll_time - perf_counter()
+            if(sleep_time > 0):
+                sleep(sleep_time)
+            else:
+                next_poll_time = perf_counter()
 
     def stop_profiling(self) -> None:
         self._profiling_thread_kill_flag = True
