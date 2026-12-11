@@ -95,6 +95,7 @@ class PowerProfiler():
 
     def start_profiling(self, process_id: int, output_file_name: str) -> None:
         self._computer.Open()
+        self._presentmon_service = Popen(["C:/Program Files/Intel/PresentMonSharedService/PresentMonService.exe"])
         os.makedirs(f"{self._configuration.working_directory_path}Data/", exist_ok=True)
         self._output_file = open(f"{self._configuration.working_directory_path}Data/{output_file_name}.csv", "w")
         cpu_hardware: Any = next((hardware for hardware in self._computer.Hardware if hardware.HardwareType == HardwareType.Cpu)) # TODO type
@@ -109,7 +110,6 @@ class PowerProfiler():
         self._ram.open(process_id)
         self._video_game = VideoGame()
         self._video_game.open(process_id)
-        self._presentmon_service = Popen(["C:/Program Files/Intel/PresentMonSharedService/PresentMonService.exe"])
         self._profiling_thread_kill_flag = False
         self._profiling_thread = Thread(target=self._profile)
         self._profiling_thread.start()
@@ -147,9 +147,9 @@ class PowerProfiler():
         self._gpu.close()
         self._ram.close()
         self._video_game.close()
+        self._output_file.close()
         self._presentmon_service.terminate()
         self._presentmon_service.wait()
-        self._output_file.close()
         self._computer.Close()
 
     def visualize_data(self) -> None:
