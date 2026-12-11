@@ -43,7 +43,7 @@ class _ProfilerData():
         self.misc_data = misc_data
 
     def to_csv(self) -> str:
-        return f"{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()};{self.misc_data}"
+        return f"{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()};{self.misc_data.to_csv()}"
 
 
 @dataclass
