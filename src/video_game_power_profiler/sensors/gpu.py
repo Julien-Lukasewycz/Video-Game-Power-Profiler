@@ -43,7 +43,7 @@ class Gpu():
         gpu_utilization_total: float = self._gpu_device.gpu_utilization() * 0.01 if type(self._gpu_device.gpu_utilization()) != NaType else 0
         self._process.update_gpu_status()
         process_utilization_total: float = self._process.gpu_sm_utilization() * 0.01 if type(self._process.gpu_sm_utilization()) != NaType else 0
-        process_power_total: float = gpu_power_total if gpu_utilization_total <= process_utilization_total else gpu_power_total * (process_utilization_total / gpu_utilization_total)
+        process_power_total: float = gpu_power_total if gpu_utilization_total <= process_utilization_total else gpu_power_total * (process_utilization_total / gpu_utilization_total) # TODO divide by zero check
         gpu_data: GpuData = GpuData(gpu_power_total, gpu_utilization_total, process_utilization_total, process_power_total)
         return gpu_data
 
