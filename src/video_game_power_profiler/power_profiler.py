@@ -111,6 +111,7 @@ class PowerProfiler():
         self._video_game = VideoGame()
         self._video_game.open(process_id)
         self._profiling_thread_kill_flag = False
+        # TODO add delay to allow sensors to start working
         self._profiling_thread = Thread(target=self._profile)
         self._profiling_thread.start()
 
