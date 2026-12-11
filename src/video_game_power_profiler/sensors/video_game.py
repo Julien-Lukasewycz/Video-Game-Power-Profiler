@@ -99,11 +99,11 @@ class VideoGame():
     def _update_presentmon_data(self) -> None:
         next_poll_time: float = perf_counter()
         while(not(self._presentmon_update_thread_kill_flag)):
-            number_swaped_chains = ctypes.c_uint32(0)
+            number_swaped_chains = ctypes.c_uint32(1)
             data: ctypes.Array[ctypes.c_uint8] = (ctypes.c_uint8 * (ctypes.sizeof(ctypes.c_double) * 2))()
             error: int = self._presentmon_dll.pmPollDynamicQuery(self._presentmon_query, self._process_id, ctypes.cast(data, ctypes.POINTER(ctypes.c_uint8)), ctypes.byref(number_swaped_chains))
             if error == 0 and number_swaped_chains.value != 0:
-                frame_time: float = ctypes.c_double.from_buffer(data, 0).value
+                frame_time: float = ctypes.c_double.from_buffer(data, 0).value * 0.001
                 frames_per_second: int = round(ctypes.c_double.from_buffer(data, ctypes.sizeof(ctypes.c_double)).value)
                 with self._video_game_data_lock:
                     self._video_game_data = VideoGameData(frame_time, frames_per_second)
