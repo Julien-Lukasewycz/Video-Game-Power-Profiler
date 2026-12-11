@@ -11,6 +11,7 @@ from video_game_power_profiler.sensors.disk import Disk, DiskData
 from video_game_power_profiler.sensors.gpu import Gpu, GpuData
 from video_game_power_profiler.sensors.ram import Ram, RamData
 from video_game_power_profiler.sensors.video_game import VideoGame, VideoGameData
+from video_game_power_profiler.utils.visualization import create_visualizations
 
 from LibreHardwareMonitor.Hardware import Computer, HardwareType
 
@@ -141,3 +142,6 @@ class PowerProfiler():
         self._presentmon_service.wait()
         self._output_file.close()
         self._computer.Close()
+
+    def visualize_data(self) -> None:
+        create_visualizations(self._configuration.working_directory_path, self._output_file.name)
