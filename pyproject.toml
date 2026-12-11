@@ -2,7 +2,9 @@
 name = "video-game-power-profiler"
 version = "0.0.0"
 dependencies = [
+    "matplotlib",
     "nvitop",
+    "pandas",
     "pythonnet"
 ]
 requires-python = ">= 3.14"
