@@ -13,6 +13,9 @@ class VideoGameData():
         self.frame_time = frame_time
         self.frames_per_second = frames_per_second
 
+    def to_csv_header(self) -> str:
+        return "Frame Time;Frames per Second"
+
     def to_csv(self) -> str:
         return f"{self.frame_time};{self.frames_per_second}"
 

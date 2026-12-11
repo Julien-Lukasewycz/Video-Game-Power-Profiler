@@ -18,6 +18,9 @@ class GpuData():
         self.process_utilization_total = process_utilization_total
         self.process_power_total = process_power_total
 
+    def to_csv_header(self) -> str:
+        return "GPU Power Total;GPU Utilization Total;Process Utilization Total;Process Power Total"
+
     def to_csv(self) -> str:
         return f"{self.gpu_power_total};{self.gpu_utilization_total};{self.process_utilization_total};{self.process_power_total}"
 

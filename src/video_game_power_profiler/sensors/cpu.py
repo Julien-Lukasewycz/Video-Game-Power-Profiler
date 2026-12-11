@@ -33,6 +33,9 @@ class CpuData():
         self.process_power_cores = process_power_cores
         self.process_power_misc = process_power_misc
 
+    def to_csv_header(self) -> str:
+        return f"CPU Power Total;{";".join([f"CPU Power Core #{index}" for index in range(1, len(self.cpu_power_cores) + 1)])};CPU Power Misc;CPU Utilization Total;{";".join([f"CPU Utilization Core #{index}" for index in range(1, len(self.cpu_utilization_cores) + 1)])};CPU Utilization Misc;Process Utilization Total;{";".join([f"Process Utilization Core #{index}" for index in range(1, len(self.process_utilization_cores) + 1)])};Process Utilization Misc;Process Power Total;{";".join([f"Process Power Core #{index}" for index in range(1, len(self.process_power_cores) + 1)])};Process Power Misc"
+
     def to_csv(self) -> str:
         return f"{self.cpu_power_total};{";".join(list(map(str, self.cpu_power_cores)))};{self.cpu_power_misc};{self.cpu_utilization_total};{";".join(list(map(str, self.cpu_utilization_cores)))};{self.cpu_utilization_misc};{self.process_utilization_total};{";".join(list(map(str, self.process_utilization_cores)))};{self.process_utilization_misc};{self.process_power_total};{";".join(list(map(str, self.process_power_cores)))};{self.process_power_misc}"
 

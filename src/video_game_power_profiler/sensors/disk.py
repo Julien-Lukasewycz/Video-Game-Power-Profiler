@@ -5,6 +5,9 @@ from dataclasses import dataclass
 class DiskData():
     pass # TODO
 
+    def to_csv_header(self) -> str:
+        return "" # TODO
+
     def to_csv(self) -> str:
         return "" # TODO
 

@@ -42,6 +42,9 @@ class _ProfilerData():
         self.video_game_data = video_game_data
         self.misc_data = misc_data
 
+    def to_csv_header(self) -> str:
+        return f"{self.cpu_data.to_csv_header()};{self.disk_data.to_csv_header()};{self.gpu_data.to_csv_header()};{self.ram_data.to_csv_header()};{self.video_game_data.to_csv_header()};{self.misc_data.to_csv_header()}"
+
     def to_csv(self) -> str:
         return f"{self.cpu_data.to_csv()};{self.disk_data.to_csv()};{self.gpu_data.to_csv()};{self.ram_data.to_csv()};{self.video_game_data.to_csv()};{self.misc_data.to_csv()}"
 
@@ -56,6 +59,9 @@ class MiscData():
         self.frames_per_watt_total = frames_per_watt_total
         self.frames_per_watt_cpu = frames_per_watt_cpu
         self.frames_per_watt_gpu = frames_per_watt_gpu
+
+    def to_csv_header(self) -> str:
+        return "Frames per Watt Total;Frames per Watt CPU;Frames per Watt GPU"
 
     def to_csv(self) -> str:
         return f"{self.frames_per_watt_total};{self.frames_per_watt_cpu};{self.frames_per_watt_gpu}"
@@ -105,6 +111,7 @@ class PowerProfiler():
         self._profiling_thread.start()
 
     def _profile(self) -> None:
+        csv_header_written: bool = False
         while(not(self._profiling_thread_kill_flag)):
             cpu_data: CpuData = self._cpu.get_data()
             disk_data: DiskData = self._disk.get_data()
@@ -116,6 +123,9 @@ class PowerProfiler():
             frames_per_watt_gpu: float = video_game_data.frames_per_second / gpu_data.process_power_total if gpu_data.process_power_total != 0 else 0
             misc_data: MiscData = MiscData(frames_per_watt_total, frames_per_watt_cpu, frames_per_watt_gpu)
             profiler_data: _ProfilerData = _ProfilerData(cpu_data, disk_data, gpu_data, ram_data, video_game_data, misc_data)
+            if(not(csv_header_written)):
+                self._output_file.write(f"{profiler_data.to_csv_header()}\n")
+                csv_header_written = True
             self._output_file.write(f"{profiler_data.to_csv()}\n")
             time.sleep(1 / self._configuration.polling_rate) # TODO optimize timing # TODO divide by zero check
 
