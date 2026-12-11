@@ -8,7 +8,7 @@ The Power Profiler currently tracks the following datapoints:
 
 | Datapoint | Unit | Description |
 | --- | --- | --- |
-| **CPU**: |  |  |
+| **CPU:** |  |  |
 | CPU Power Total (Cores + Misc) | Watts | <!-- TODO --> |
 | CPU Power Cores | Watts | <!-- TODO --> |
 | CPU Power Misc | Watts | <!-- TODO --> |
@@ -21,19 +21,19 @@ The Power Profiler currently tracks the following datapoints:
 | Process Power Total (Cores + Misc) | Watts | <!-- TODO --> |
 | Process Power Cores | Watts | <!-- TODO --> |
 | Process Power Misc | Watts | <!-- TODO --> |
-| **Disk**: |  |  |
+| **Disk:** |  |  |
 | *none at the moment* | <!-- TODO --> | <!-- TODO --> |
-| **GPU**: |  |  |
+| **GPU:** |  |  |
 | GPU Power Total | Watts | <!-- TODO --> |
 | GPU Utilization Total | Percentage [0, 1] | <!-- TODO --> |
 | Process Utilization Total | Percentage [0, 1] | <!-- TODO --> |
 | Process Power Total | Watts | <!-- TODO --> |
-| **RAM**: |  |  |
+| **RAM:** |  |  |
 | *none at the moment* | <!-- TODO --> | <!-- TODO --> |
-| **Video Game**: |  |  |
+| **Video Game:** |  |  |
 | Frame Time | Seconds | <!-- TODO --> |
 | Frames per Second | - | <!-- TODO --> |
-| **Misc**: |  |  |
+| **Misc:** |  |  |
 | Frames per Watt Total (CPU + GPU) | Frames per Watt | <!-- TODO --> |
 | Frames per Watt CPU | Frames per Watt | <!-- TODO --> |
 | Frames per Watt GPU | Frames per Watt | <!-- TODO --> |
