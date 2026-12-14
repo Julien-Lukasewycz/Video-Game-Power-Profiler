@@ -18,8 +18,9 @@ class CpuData():
     cpu_process_power_total: float
     cpu_process_power_cores: list[float]
     cpu_process_power_misc: float
+    cpu_temperature_total: float
 
-    def __init__(self, cpu_power_total: float, cpu_power_cores: list[float], cpu_power_misc: float, cpu_utilization_total: float, cpu_utilization_cores: list[float], cpu_utilization_misc: float, cpu_process_utilization_total: float, cpu_process_utilization_cores: list[float], cpu_process_utilization_misc: float, cpu_process_power_total: float, cpu_process_power_cores: list[float], cpu_process_power_misc: float) -> None:
+    def __init__(self, cpu_power_total: float, cpu_power_cores: list[float], cpu_power_misc: float, cpu_utilization_total: float, cpu_utilization_cores: list[float], cpu_utilization_misc: float, cpu_process_utilization_total: float, cpu_process_utilization_cores: list[float], cpu_process_utilization_misc: float, cpu_process_power_total: float, cpu_process_power_cores: list[float], cpu_process_power_misc: float, cpu_temperature_total: float) -> None:
         self.cpu_power_total = cpu_power_total
         self.cpu_power_cores = cpu_power_cores
         self.cpu_power_misc = cpu_power_misc
@@ -32,24 +33,27 @@ class CpuData():
         self.cpu_process_power_total = cpu_process_power_total
         self.cpu_process_power_cores = cpu_process_power_cores
         self.cpu_process_power_misc = cpu_process_power_misc
+        self.cpu_temperature_total = cpu_temperature_total
 
     def to_csv_header(self) -> str:
-        return f"CPU Power Total;{";".join([f"CPU Power Core #{index}" for index in range(1, len(self.cpu_power_cores) + 1)])};CPU Power Misc;CPU Utilization Total;{";".join([f"CPU Utilization Core #{index}" for index in range(1, len(self.cpu_utilization_cores) + 1)])};CPU Utilization Misc;CPU Process Utilization Total;{";".join([f"CPU Process Utilization Core #{index}" for index in range(1, len(self.cpu_process_utilization_cores) + 1)])};CPU Process Utilization Misc;CPU Process Power Total;{";".join([f"CPU Process Power Core #{index}" for index in range(1, len(self.cpu_process_power_cores) + 1)])};CPU Process Power Misc"
+        return f"CPU Power Total;{";".join([f"CPU Power Core #{index}" for index in range(1, len(self.cpu_power_cores) + 1)])};CPU Power Misc;CPU Utilization Total;{";".join([f"CPU Utilization Core #{index}" for index in range(1, len(self.cpu_utilization_cores) + 1)])};CPU Utilization Misc;CPU Process Utilization Total;{";".join([f"CPU Process Utilization Core #{index}" for index in range(1, len(self.cpu_process_utilization_cores) + 1)])};CPU Process Utilization Misc;CPU Process Power Total;{";".join([f"CPU Process Power Core #{index}" for index in range(1, len(self.cpu_process_power_cores) + 1)])};CPU Process Power Misc;CPU Temperature Total"
 
     def to_csv(self) -> str:
-        return f"{self.cpu_power_total:.3f};{";".join(f"{value:.3f}" for value in self.cpu_power_cores)};{self.cpu_power_misc:.3f};{self.cpu_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_utilization_cores)};{self.cpu_utilization_misc:.4f};{self.cpu_process_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_process_utilization_cores)};{self.cpu_process_utilization_misc:.4f};{self.cpu_process_power_total:.3f};{";".join(f"{value:3f}" for value in self.cpu_process_power_cores)};{self.cpu_process_power_misc:.3f}"
+        return f"{self.cpu_power_total:.3f};{";".join(f"{value:.3f}" for value in self.cpu_power_cores)};{self.cpu_power_misc:.3f};{self.cpu_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_utilization_cores)};{self.cpu_utilization_misc:.4f};{self.cpu_process_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_process_utilization_cores)};{self.cpu_process_utilization_misc:.4f};{self.cpu_process_power_total:.3f};{";".join(f"{value:3f}" for value in self.cpu_process_power_cores)};{self.cpu_process_power_misc:.3f};{self.cpu_temperature_total:.2f}"
 
 
 class Cpu():
     _cpu_hardware: Any # TODO type
     _power_sensor_total: Any # TODO type
     _power_sensors_cores: list[Any] # TODO type
+    _temperature_sensor_total: Any # TODO type
 
     def __init__(self, cpu_hardware: Any) -> None: # TODO type
         self._cpu_hardware = cpu_hardware
         self._cpu_hardware.Update()
         self._power_sensor_total = next((sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Package")))
         self._power_sensors_cores = [sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Core")]
+        self._temperature_sensor_total = next((sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Temperature and sensor.Name.startswith("Core (Tctl/Tdie)")))
 
     def open(self, process_id: int) -> None:
         pass # TODO
@@ -59,7 +63,8 @@ class Cpu():
         cpu_power_total: float = self._power_sensor_total.Value
         cpu_power_cores: list[float] = [sensor.Value for sensor in self._power_sensors_cores]
         cpu_power_misc: float = cpu_power_total - sum(cpu_power_cores)
-        cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc, 0, [], 0, 0, [], 0, 0, [], 0) # TODO fill data
+        cpu_temperature_total: float = self._temperature_sensor_total.Value
+        cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc, 0, [], 0, 0, [], 0, 0, [], 0, cpu_temperature_total) # TODO fill data
         return cpu_data
 
     def close(self) -> None:

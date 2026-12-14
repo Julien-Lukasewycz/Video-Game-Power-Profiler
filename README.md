@@ -23,6 +23,7 @@ The Power Profiler currently tracks the following datapoints:
 | CPU Process Power Total (Cores + Misc) | Power | Watts | <!-- TODO --> |
 | CPU Process Power Cores | Power | Watts | <!-- TODO --> |
 | CPU Process Power Misc | Power | Watts | <!-- TODO --> |
+| CPU Temperature Total | Temperature | Celsius | <!-- TODO --> |
 | **Disk:** |  |  |  |
 | *none at the moment* | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
 | **GPU:** |  |  |  |
