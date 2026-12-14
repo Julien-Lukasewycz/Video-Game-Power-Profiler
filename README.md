@@ -31,6 +31,7 @@ The Power Profiler currently tracks the following datapoints:
 | GPU Utilization Total | Utilization | Percentage [0, 1] | <!-- TODO --> |
 | GPU Process Utilization Total | Utilization | Percentage [0, 1] | <!-- TODO --> |
 | GPU Process Power Total | Power | Watts | <!-- TODO --> |
+| GPU Temperature Total | Temperature | Celsius | <!-- TODO --> |
 | **RAM:** |   | |  |
 | *none at the moment* | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
 | **Video Game:** |  |  |  |
