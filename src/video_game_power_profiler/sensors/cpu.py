@@ -44,17 +44,6 @@ class CpuData():
         return f"{self.cpu_power_total:.3f};{";".join(f"{value:.3f}" for value in self.cpu_power_cores)};{self.cpu_power_misc:.3f};{self.cpu_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_utilization_cores)};{self.cpu_utilization_misc:.4f};{self.cpu_process_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_process_utilization_cores)};{self.cpu_process_utilization_misc:.4f};{self.cpu_process_power_total:.3f};{";".join(f"{value:.3f}" for value in self.cpu_process_power_cores)};{self.cpu_process_power_misc:.3f};{self.cpu_temperature_total:.2f}"
 
 
-class _SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION(ctypes.Structure):
-    _fields_ = [
-        ("IdleTime", ctypes.c_longlong),
-        ("KernelTime", ctypes.c_longlong),
-        ("UserTime", ctypes.c_longlong),
-        ("DpcTime", ctypes.c_longlong),
-        ("InterruptTime", ctypes.c_longlong),
-        ("InterruptCount", wintypes.ULONG),
-    ]
-
-
 class Cpu():
     _cpu_hardware: Any # TODO type
     _cpu_times_cores: list[tuple[int, int, int]]
@@ -122,3 +111,14 @@ class Cpu():
             self._nt_dll.NtQuerySystemInformationEx(8, ctypes.byref(group_number), ctypes.sizeof(group_number), data, ctypes.sizeof(data), ctypes.byref(return_length))
             cpu_times_cores.extend((entry.IdleTime, entry.KernelTime, entry.UserTime) for entry in data)
         return cpu_times_cores
+
+
+class _SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION(ctypes.Structure):
+    _fields_ = [
+        ("IdleTime", ctypes.c_longlong),
+        ("KernelTime", ctypes.c_longlong),
+        ("UserTime", ctypes.c_longlong),
+        ("DpcTime", ctypes.c_longlong),
+        ("InterruptTime", ctypes.c_longlong),
+        ("InterruptCount", wintypes.ULONG),
+    ]

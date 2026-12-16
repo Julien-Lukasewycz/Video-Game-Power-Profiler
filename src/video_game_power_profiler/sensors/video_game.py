@@ -20,17 +20,6 @@ class VideoGameData():
         return f"{self.frame_time:.5f};{self.frames_per_second:.2f}"
 
 
-class _PM_QUERY_ELEMENT(ctypes.Structure):
-    _fields_ = [
-        ("metric", ctypes.c_int),
-        ("stat", ctypes.c_int),
-        ("deviceId", ctypes.c_uint32),
-        ("arrayIndex", ctypes.c_uint32),
-        ("dataOffset", ctypes.c_uint64),
-        ("dataSize", ctypes.c_uint64),
-    ]
-
-
 class VideoGame():
     _presentmon_dll: ctypes.WinDLL
     _presentmon_query_elements: ctypes.Array[_PM_QUERY_ELEMENT]
@@ -124,3 +113,14 @@ class VideoGame():
         self._presentmon_dll.pmFreeDynamicQuery(self._presentmon_query)
         self._presentmon_dll.pmStopTrackingProcess(self._presentmon_session, self._process_id)
         self._presentmon_dll.pmCloseSession(self._presentmon_session)
+
+
+class _PM_QUERY_ELEMENT(ctypes.Structure):
+    _fields_ = [
+        ("metric", ctypes.c_int),
+        ("stat", ctypes.c_int),
+        ("deviceId", ctypes.c_uint32),
+        ("arrayIndex", ctypes.c_uint32),
+        ("dataOffset", ctypes.c_uint64),
+        ("dataSize", ctypes.c_uint64),
+    ]
