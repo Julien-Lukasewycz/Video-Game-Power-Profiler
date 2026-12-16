@@ -63,8 +63,17 @@ class Cpu():
         cpu_power_total: float = self._power_sensor_total.Value
         cpu_power_cores: list[float] = [sensor.Value for sensor in self._power_sensors_cores]
         cpu_power_misc: float = cpu_power_total - sum(cpu_power_cores)
+        cpu_utilization_total: float = 0 # TODO
+        cpu_utilization_cores: list[float] = [0] # TODO
+        cpu_utilization_misc: float = 0 # TODO
+        cpu_process_utilization_total: float = 0 # TODO
+        cpu_process_utilization_cores: list[float] = [0] # TODO
+        cpu_process_utilization_misc: float = 0 # TODO
+        cpu_process_power_total: float = 0 # TODO
+        cpu_process_power_cores: list[float] = [0] # TODO
+        cpu_process_power_misc: float = 0 # TODO
         cpu_temperature_total: float = self._temperature_sensor_total.Value
-        cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc, 0, [], 0, 0, [], 0, 0, [], 0, cpu_temperature_total) # TODO fill data
+        cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc, cpu_utilization_total, cpu_utilization_cores, cpu_utilization_misc, cpu_process_utilization_total, cpu_process_utilization_cores, cpu_process_utilization_misc, cpu_process_power_total, cpu_process_power_cores, cpu_process_power_misc, cpu_temperature_total)
         return cpu_data
 
     def close(self) -> None:
