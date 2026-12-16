@@ -69,9 +69,9 @@ class Cpu():
         cpu_process_utilization_total: float = 0 # TODO
         cpu_process_utilization_cores: list[float] = [0] # TODO
         cpu_process_utilization_misc: float = 0 # TODO
-        cpu_process_power_total: float = 0 # TODO
-        cpu_process_power_cores: list[float] = [0] # TODO
-        cpu_process_power_misc: float = 0 # TODO
+        cpu_process_power_total: float = cpu_power_total * (cpu_process_utilization_total / cpu_utilization_total) # TODO divide by zero check
+        cpu_process_power_cores: list[float] = [cpu_power_cores[index] * (cpu_process_utilization_cores[index] / cpu_utilization_cores[index]) for index in range(0, len(cpu_power_cores))] # TODO divide by zero check
+        cpu_process_power_misc: float = cpu_power_misc * (cpu_process_utilization_misc * cpu_utilization_misc) # TODO divide by zero check
         cpu_temperature_total: float = self._temperature_sensor_total.Value
         cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc, cpu_utilization_total, cpu_utilization_cores, cpu_utilization_misc, cpu_process_utilization_total, cpu_process_utilization_cores, cpu_process_utilization_misc, cpu_process_power_total, cpu_process_power_cores, cpu_process_power_misc, cpu_temperature_total)
         return cpu_data
