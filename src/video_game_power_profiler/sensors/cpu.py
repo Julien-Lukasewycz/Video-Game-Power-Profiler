@@ -39,7 +39,7 @@ class CpuData():
         return f"CPU Power Total;{";".join([f"CPU Power Core #{index}" for index in range(1, len(self.cpu_power_cores) + 1)])};CPU Power Misc;CPU Utilization Total;{";".join([f"CPU Utilization Core #{index}" for index in range(1, len(self.cpu_utilization_cores) + 1)])};CPU Utilization Misc;CPU Process Utilization Total;{";".join([f"CPU Process Utilization Core #{index}" for index in range(1, len(self.cpu_process_utilization_cores) + 1)])};CPU Process Utilization Misc;CPU Process Power Total;{";".join([f"CPU Process Power Core #{index}" for index in range(1, len(self.cpu_process_power_cores) + 1)])};CPU Process Power Misc;CPU Temperature Total"
 
     def to_csv(self) -> str:
-        return f"{self.cpu_power_total:.3f};{";".join(f"{value:.3f}" for value in self.cpu_power_cores)};{self.cpu_power_misc:.3f};{self.cpu_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_utilization_cores)};{self.cpu_utilization_misc:.4f};{self.cpu_process_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_process_utilization_cores)};{self.cpu_process_utilization_misc:.4f};{self.cpu_process_power_total:.3f};{";".join(f"{value:3f}" for value in self.cpu_process_power_cores)};{self.cpu_process_power_misc:.3f};{self.cpu_temperature_total:.2f}"
+        return f"{self.cpu_power_total:.3f};{";".join(f"{value:.3f}" for value in self.cpu_power_cores)};{self.cpu_power_misc:.3f};{self.cpu_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_utilization_cores)};{self.cpu_utilization_misc:.4f};{self.cpu_process_utilization_total:.4f};{";".join(f"{value:.4f}" for value in self.cpu_process_utilization_cores)};{self.cpu_process_utilization_misc:.4f};{self.cpu_process_power_total:.3f};{";".join(f"{value:.3f}" for value in self.cpu_process_power_cores)};{self.cpu_process_power_misc:.3f};{self.cpu_temperature_total:.2f}"
 
 
 class Cpu():
@@ -71,7 +71,7 @@ class Cpu():
         cpu_process_utilization_misc: float = 0 # TODO
         cpu_process_power_total: float = cpu_power_total * (cpu_process_utilization_total / cpu_utilization_total) # TODO divide by zero check
         cpu_process_power_cores: list[float] = [cpu_power_cores[index] * (cpu_process_utilization_cores[index] / cpu_utilization_cores[index]) for index in range(0, len(cpu_power_cores))] # TODO divide by zero check
-        cpu_process_power_misc: float = cpu_power_misc * (cpu_process_utilization_misc * cpu_utilization_misc) # TODO divide by zero check
+        cpu_process_power_misc: float = cpu_power_misc * (cpu_process_utilization_misc / cpu_utilization_misc) # TODO divide by zero check
         cpu_temperature_total: float = self._temperature_sensor_total.Value
         cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc, cpu_utilization_total, cpu_utilization_cores, cpu_utilization_misc, cpu_process_utilization_total, cpu_process_utilization_cores, cpu_process_utilization_misc, cpu_process_power_total, cpu_process_power_cores, cpu_process_power_misc, cpu_temperature_total)
         return cpu_data
