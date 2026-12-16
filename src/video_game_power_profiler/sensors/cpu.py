@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from LibreHardwareMonitor.Hardware import SensorType
+from video_game_power_profiler.utils.process_tracer import ProcessTracer
 
 
 @dataclass
@@ -51,6 +52,7 @@ class Cpu():
     _nt_dll: ctypes.WinDLL
     _power_sensor_total: Any # TODO type
     _power_sensors_cores: list[Any] # TODO type
+    _process_tracer: ProcessTracer
     _temperature_sensor_total: Any # TODO type
 
     def __init__(self, cpu_hardware: Any) -> None: # TODO type
@@ -66,9 +68,11 @@ class Cpu():
         self._nt_dll.NtQuerySystemInformationEx.restype = ctypes.c_long
         self._power_sensor_total = next((sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Package")))
         self._power_sensors_cores = [sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Core")]
+        self._process_tracer = ProcessTracer()
         self._temperature_sensor_total = next((sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Temperature and sensor.Name.startswith("Core (Tctl/Tdie)")))
 
     def open(self, process_id: int) -> None:
+        self._process_tracer.open(process_id)
         self._cpu_times_cores = self._get_cpu_times_cores()
 
     def get_data(self) -> CpuData:
@@ -89,7 +93,7 @@ class Cpu():
         self._cpu_times_cores = cpu_times_cores
         cpu_utilization_misc: float = 0 # TODO
         cpu_process_utilization_total: float = 0 # TODO
-        cpu_process_utilization_cores: list[float] = [0] * len(cpu_utilization_cores) # TODO
+        cpu_process_utilization_cores: list[float] = self._process_tracer.get_cpu_process_utilization_cores()
         cpu_process_utilization_misc: float = 0 # TODO
         cpu_process_power_total: float = cpu_power_total * (cpu_process_utilization_total / cpu_utilization_total) if cpu_utilization_total != 0 else 0
         cpu_process_power_cores: list[float] = [cpu_power_cores[index] * (cpu_process_utilization_cores[index] / cpu_utilization_cores[index]) if cpu_utilization_cores[index] != 0 else 0 for index in range(0, len(cpu_power_cores))]
@@ -99,7 +103,7 @@ class Cpu():
         return cpu_data
 
     def close(self) -> None:
-        pass # TODO
+        self._process_tracer.close()
 
     def _get_cpu_times_cores(self) -> list[tuple[int, int, int]]:
         cpu_times_cores: list[tuple[int, int, int]] = []
