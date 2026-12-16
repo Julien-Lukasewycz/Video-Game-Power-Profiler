@@ -44,8 +44,8 @@ class Gpu():
         self._gpu_hardware.Update()
         gpu_power_total: float = self._power_sensor_total.Value
         gpu_utilization_total: float = 0 # TODO
-        gpu_process_utilization_total: float = 0 # TODO
-        gpu_process_power_total: float = gpu_power_total * min(1, (gpu_process_utilization_total / gpu_utilization_total)) if gpu_utilization_total != 0 else 0
+        gpu_process_utilization_total: float = min(0, gpu_utilization_total) # TODO
+        gpu_process_power_total: float = gpu_power_total * (gpu_process_utilization_total / gpu_utilization_total) if gpu_utilization_total != 0 else 0
         gpu_temperature_total: float = self._temperature_sensor_total.Value
         gpu_data: GpuData = GpuData(gpu_power_total, gpu_utilization_total, gpu_process_utilization_total, gpu_process_power_total, gpu_temperature_total)
         return gpu_data

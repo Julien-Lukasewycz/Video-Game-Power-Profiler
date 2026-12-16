@@ -92,12 +92,12 @@ class Cpu():
             cpu_utilization_cores.append(max(0, min(1, (total_time - idle_time) / total_time)) if total_time > 0 else 0)
         self._cpu_times_cores = cpu_times_cores
         cpu_utilization_misc: float = 0 # TODO
-        cpu_process_utilization_total: float = 0 # TODO
-        cpu_process_utilization_cores: list[float] = self._process_tracer.get_cpu_process_utilization_cores()
-        cpu_process_utilization_misc: float = 0 # TODO
-        cpu_process_power_total: float = cpu_power_total * min(1, (cpu_process_utilization_total / cpu_utilization_total)) if cpu_utilization_total != 0 else 0
-        cpu_process_power_cores: list[float] = [cpu_power_cores[index] * min(1, (cpu_process_utilization_cores[index] / cpu_utilization_cores[index])) if cpu_utilization_cores[index] != 0 else 0 for index in range(0, len(cpu_power_cores))]
-        cpu_process_power_misc: float = cpu_power_misc * min(1, (cpu_process_utilization_misc / cpu_utilization_misc)) if cpu_utilization_misc != 0 else 0
+        cpu_process_utilization_total: float = min(0, cpu_utilization_total) # TODO
+        cpu_process_utilization_cores: list[float] = list(map(min, self._process_tracer.get_cpu_process_utilization_cores(), cpu_utilization_cores))
+        cpu_process_utilization_misc: float = min(0, cpu_utilization_misc) # TODO
+        cpu_process_power_total: float = cpu_power_total * (cpu_process_utilization_total / cpu_utilization_total) if cpu_utilization_total != 0 else 0
+        cpu_process_power_cores: list[float] = [cpu_power_cores[index] * (cpu_process_utilization_cores[index] / cpu_utilization_cores[index]) if cpu_utilization_cores[index] != 0 else 0 for index in range(0, len(cpu_power_cores))]
+        cpu_process_power_misc: float = cpu_power_misc * (cpu_process_utilization_misc / cpu_utilization_misc) if cpu_utilization_misc != 0 else 0
         cpu_temperature_total: float = self._temperature_sensor_total.Value
         cpu_data: CpuData = CpuData(cpu_power_total, cpu_power_cores, cpu_power_misc, cpu_utilization_total, cpu_utilization_cores, cpu_utilization_misc, cpu_process_utilization_total, cpu_process_utilization_cores, cpu_process_utilization_misc, cpu_process_power_total, cpu_process_power_cores, cpu_process_power_misc, cpu_temperature_total)
         return cpu_data
