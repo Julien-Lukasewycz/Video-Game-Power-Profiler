@@ -82,7 +82,7 @@ class VideoGame():
         self._presentmon_dll.pmStartTrackingProcess(self._presentmon_session, self._process_id)
         self._presentmon_dll.pmRegisterDynamicQuery(self._presentmon_session, ctypes.byref(self._presentmon_query), self._presentmon_query_elements, ctypes.c_uint64(2), ctypes.c_double(100), ctypes.c_double(0)) # TODO check numbers
         self._presentmon_update_thread_kill_flag = False
-        self._presentmon_update_thread = Thread(target=self._update_presentmon_data)
+        self._presentmon_update_thread = Thread(target=self._update_presentmon_data, daemon=True)
         self._presentmon_update_thread.start()
 
     def _update_presentmon_data(self) -> None:
