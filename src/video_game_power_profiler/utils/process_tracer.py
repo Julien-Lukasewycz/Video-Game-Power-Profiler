@@ -13,14 +13,14 @@ class ProcessTracer():
 
     _advapi32_dll: ctypes.WinDLL
     _callback: ctypes._CFunctionType
-    _events: list[tuple[int, int, bool, bool]]
+    _events: list[tuple[int, int, int, int]]
     _events_lock: Lock
     _kernel32_dll: ctypes.WinDLL
+    _kinds: list[int | None]
     _latest_timestamp: int
     _log_file: _EVENT_TRACE_LOGFILEW
     _process_id: int
     _processor_count: int
-    _running: list[bool | None]
     _session_handle: int
     _since: list[int]
     _thread_ids: set[int]
@@ -50,11 +50,11 @@ class ProcessTracer():
         self._kernel32_dll.QueryPerformanceCounter.argtypes = [ctypes.POINTER(ctypes.c_int64)]
         self._kernel32_dll.Thread32First.argtypes = [ctypes.c_void_p, ctypes.POINTER(_THREADENTRY32)]
         self._kernel32_dll.Thread32Next.argtypes = [ctypes.c_void_p, ctypes.POINTER(_THREADENTRY32)]
+        self._kinds = []
         self._latest_timestamp = 0
         self._log_file = _EVENT_TRACE_LOGFILEW()
         self._process_id = 0
         self._processor_count = self._kernel32_dll.GetActiveProcessorCount(0xFFFF)
-        self._running = []
         self._session_handle = 0
         self._since = []
         self._thread_ids = set()
@@ -65,7 +65,7 @@ class ProcessTracer():
     def open(self, process_id: int) -> None:
         self._events = []
         self._process_id = process_id
-        self._running = [None] * self._processor_count
+        self._kinds = [None] * self._processor_count
         self._thread_ids = set()
         error: int = self._start_session()
         if error == 183:
@@ -130,20 +130,22 @@ class ProcessTracer():
             if not header.Flags & 0x0200:
                 processor &= 0xFF
             timestamp: int = header.TimeStamp
-            new_is_target: bool = data[0] in self._thread_ids
-            old_is_target: bool = data[1] in self._thread_ids
-            if new_is_target or old_is_target:
-                with self._events_lock:
-                    self._events.append((timestamp, processor, old_is_target, new_is_target))
             if timestamp > self._latest_timestamp:
                 self._latest_timestamp = timestamp
+            new_thread_id: int = data[0]
+            old_thread_id: int = data[1]
+            new_kind: int = 2 if new_thread_id in self._thread_ids else 0 if new_thread_id == 0 else 1
+            old_kind: int = 2 if old_thread_id in self._thread_ids else 0 if old_thread_id == 0 else 1
+            if new_kind != 1 or old_kind != 1:
+                with self._events_lock:
+                    self._events.append((timestamp, processor, old_kind, new_kind))
         elif opcode == 1 or opcode == 3:
             if data[0] == self._process_id:
                 self._thread_ids.add(data[1])
             else:
                 self._thread_ids.discard(data[1])
 
-    def get_cpu_process_utilization_cores(self) -> list[float]:
+    def get_cpu_utilization_cores(self) -> tuple[list[float], list[float]]:
         window_end: int = self._query_performance_counter()
         self._advapi32_dll.ControlTraceW(self._session_handle, None, ctypes.byref(self._get_properties()), 3)
         flush_end: int = self._query_performance_counter()
@@ -152,32 +154,43 @@ class ProcessTracer():
             time.sleep(0.002)
             self._advapi32_dll.ControlTraceW(self._session_handle, None, ctypes.byref(self._get_properties()), 3)
         with self._events_lock:
-            events: list[tuple[int, int, bool, bool]] = self._events
+            events: list[tuple[int, int, int, int]] = self._events
             self._events = []
         events.sort()
-        later_events: list[tuple[int, int, bool, bool]] = []
+        later_events: list[tuple[int, int, int, int]] = []
         busy_times: list[int] = [0] * self._processor_count
+        process_times: list[int] = [0] * self._processor_count
         for event in events:
-            timestamp, processor, old_is_target, new_is_target = event
+            timestamp, processor, old_kind, new_kind = event
             if timestamp > window_end:
                 later_events.append(event)
                 continue
             if processor >= self._processor_count:
-                continue # TODO
-            if old_is_target and self._running[processor] is not False:
-                busy_times[processor] += max(0, timestamp - self._since[processor])
-            self._running[processor] = new_is_target
+                continue
+            segment: int = max(0, timestamp - self._since[processor])
+            if old_kind != 0:
+                busy_times[processor] += segment
+            if old_kind == 2:
+                process_times[processor] += segment
+            self._kinds[processor] = new_kind
             self._since[processor] = max(self._since[processor], timestamp)
         for processor in range(0, self._processor_count):
-            if self._running[processor]:
-                busy_times[processor] += max(0, window_end - self._since[processor])
+            segment = max(0, window_end - self._since[processor])
+            kind: int | None = self._kinds[processor]
+            if kind is not None and kind != 0:
+                busy_times[processor] += segment
+            if kind == 2:
+                process_times[processor] += segment
             self._since[processor] = max(self._since[processor], window_end)
         with self._events_lock:
             self._events = later_events + self._events
         duration: int = window_end - self._window_start
         self._window_start = window_end
-        process_utilization_logical_cores: list[float] = [max(0, min(1, busy_time / duration)) if duration > 0 else 0 for busy_time in busy_times]
-        return [sum(process_utilization_logical_cores[index:index + 2]) / len(process_utilization_logical_cores[index:index + 2]) for index in range(0, len(process_utilization_logical_cores), 2)]
+        cpu_utilization_logical_cores: list[float] = [max(0, min(1, busy_time / duration)) if duration > 0 else 0 for busy_time in busy_times]
+        process_utilization_logical_cores: list[float] = [max(0, min(1, process_time / duration)) if duration > 0 else 0 for process_time in process_times]
+        cpu_utilization_cores: list[float] = [sum(cpu_utilization_logical_cores[index:index + 2]) / len(cpu_utilization_logical_cores[index:index + 2]) for index in range(0, len(cpu_utilization_logical_cores), 2)]
+        process_utilization_cores: list[float] = [sum(process_utilization_logical_cores[index:index + 2]) / len(process_utilization_logical_cores[index:index + 2]) for index in range(0, len(process_utilization_logical_cores), 2)]
+        return (cpu_utilization_cores, process_utilization_cores)
 
     def close(self) -> None:
         self._advapi32_dll.ControlTraceW(self._session_handle, None, ctypes.byref(self._get_properties()), 1)
