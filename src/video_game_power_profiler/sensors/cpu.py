@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from LibreHardwareMonitor.Hardware import SensorType
-from video_game_power_profiler.utils.process_tracer import ProcessTracer
+from video_game_power_profiler.utils.cpu_process_tracer import CpuProcessTracer
 
 
 @dataclass
@@ -47,7 +47,7 @@ class Cpu():
     _cpu_hardware: Any # TODO type
     _power_sensor_total: Any # TODO type
     _power_sensors_cores: list[Any] # TODO type
-    _process_tracer: ProcessTracer
+    _process_tracer: CpuProcessTracer
     _temperature_sensor_total: Any # TODO type
 
     def __init__(self, cpu_hardware: Any) -> None: # TODO type
@@ -55,7 +55,7 @@ class Cpu():
         self._cpu_hardware.Update()
         self._power_sensor_total = next((sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Package")))
         self._power_sensors_cores = [sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Power and sensor.Name.startswith("Core")]
-        self._process_tracer = ProcessTracer()
+        self._process_tracer = CpuProcessTracer()
         self._temperature_sensor_total = next((sensor for sensor in self._cpu_hardware.Sensors if sensor.SensorType == SensorType.Temperature and sensor.Name.startswith("Core (Tctl/Tdie)")))
 
     def open(self, process_id: int) -> None:

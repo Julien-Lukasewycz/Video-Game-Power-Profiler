@@ -6,7 +6,7 @@ from typing import Any
 import uuid
 
 
-class ProcessTracer():
+class CpuProcessTracer():
     _PROVIDER_GUID: bytes = uuid.UUID("3d6fa8d1-fe05-11d0-9dda-00c04fd7ba7c").bytes_le
     _SESSION_NAME: str = "PowerProfilerProcessTracer"
     _SESSION_GUID: bytes = uuid.UUID("3ef3370a-1d7a-40db-8707-4a4ac4a19a5f").bytes_le
